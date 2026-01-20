@@ -1,0 +1,14 @@
+spring:
+  data:
+    mongodb:
+      uri: mongodb+srv://harish234venugopal_db_user:LcQBSTgjCtVAGUa9@cluster0.nu05mai.mongodb.net/?appName=Cluster0
+      database: journaldb
+      auto-index-creation: true
+  application:
+    name: Journal App
+  main:
+    allow-circular-references: true
+server:
+  servlet:
+    context-path: /journal
+  port: 8081

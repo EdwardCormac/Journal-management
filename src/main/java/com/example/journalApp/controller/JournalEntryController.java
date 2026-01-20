@@ -17,7 +17,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/journal")
+@RequestMapping("/entry")
 public class JournalEntryController {
     // Automatically get the object of journal entry service
     @Autowired
@@ -28,6 +28,7 @@ public class JournalEntryController {
 
     @GetMapping
     public ResponseEntity<?> getAllFromUser(){
+        // Remove Auth later by using INTERCEPTOR!
         User userInDb = userService.authenticateAndAuthoriseUser();
         List<JournalEntry> all = userInDb.getJournalEntries();
         if (all != null && !all.isEmpty()){
@@ -39,6 +40,7 @@ public class JournalEntryController {
     @PostMapping
     public ResponseEntity<JournalEntry> createEntryForUser(@RequestBody JournalEntry myEntry){
         try {
+            // Remove Auth later by using INTERCEPTOR!
             User userInDb = userService.authenticateAndAuthoriseUser();
             // Calls service which acceses DB? Or accesses DB directly.
             journalEntryService.saveEntry(myEntry, userInDb.getUserName());
@@ -50,24 +52,18 @@ public class JournalEntryController {
 
     @GetMapping("/id/{myId}")
     public ResponseEntity<?> getJournalEntryByIdForUser(@PathVariable ObjectId myId){
+        // Remove Auth later by using INTERCEPTOR!
         User userInDb = userService.authenticateAndAuthoriseUser();
-        // Is this business logic? I think this should be in service
-        List<JournalEntry> collect = userInDb.getJournalEntries()
-                .stream()
-                .filter(x -> x.getId().equals(myId))
-                .toList();
-        if (!collect.isEmpty()){
-            Optional<JournalEntry> journalEntry = journalEntryService.getEntryById(myId);
-            if (journalEntry.isPresent()){
-                return new ResponseEntity<>(journalEntry.get(), HttpStatus.OK);
-            }
+        Optional<JournalEntry> journalEntry = journalEntryService.entryInUserList(myId, userInDb);
+        if (journalEntry.isPresent()) {
+            return new ResponseEntity<>(journalEntry.get(), HttpStatus.OK);
         }
         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }
 
     @DeleteMapping("/id/{myId}")
     public ResponseEntity<?> deleteJournalEntryByIdForUser(@PathVariable ObjectId myId){
-        // Auth in service
+        // Remove Auth later by using INTERCEPTOR!
         User userInDb = userService.authenticateAndAuthoriseUser();
         boolean removed = journalEntryService.deleteEntryById(myId, userInDb.getUserName());
         if (removed){
@@ -79,21 +75,12 @@ public class JournalEntryController {
 
     @PutMapping("/id/{myId}")
     public ResponseEntity<?> updateJournalEntryByIdForUser(@PathVariable ObjectId myId, @RequestBody JournalEntry newEntry){
+        // Remove Auth later by using INTERCEPTOR!
         User userInDb = userService.authenticateAndAuthoriseUser();
-        // In service?
-        List<JournalEntry> collect = userInDb.getJournalEntries()
-                .stream()
-                .filter(x -> x.getId().equals(myId))
-                .toList();
-        if (!collect.isEmpty()) {
-            Optional<JournalEntry> journalEntry = journalEntryService.getEntryById(myId);
-            if (journalEntry.isPresent()) {
-                JournalEntry oldEntry = journalEntry.get();
-                oldEntry.setTitle(newEntry.getTitle() != null && !newEntry.getTitle().isEmpty() ? newEntry.getTitle() : oldEntry.getTitle());
-                oldEntry.setContent(newEntry.getContent() != null && !newEntry.getContent().isEmpty() ? newEntry.getContent() : oldEntry.getContent());
-                journalEntryService.saveEntry(oldEntry);
-                return new ResponseEntity<>(oldEntry, HttpStatus.OK);
-            }
+        Optional<JournalEntry> journalEntry = journalEntryService.entryInUserList(myId, userInDb);
+        if (journalEntry.isPresent()) {
+            JournalEntry oldEntry = journalEntryService.updateOldWithNew(journalEntry.get(), newEntry);
+            return new ResponseEntity<>(oldEntry, HttpStatus.OK);
         }
         return new ResponseEntity<>(HttpStatus.NOT_FOUND);
     }

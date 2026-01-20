@@ -69,6 +69,25 @@ public class JournalEntryService {
         return removed;
     }
 
+    public Optional<JournalEntry> entryInUserList(ObjectId id, User user){
+        List<JournalEntry> collect = user.getJournalEntries()
+                .stream()
+                .filter(x -> x.getId().equals(id))
+                .toList();
+        if (!collect.isEmpty()){
+            return getEntryById(id);
+        }
+        return Optional.empty();
+    }
+    
+    public JournalEntry updateOldWithNew(JournalEntry old, JournalEntry update){
+        // Update logic using DTO later and use @Builder for getting and setting.
+        old.setTitle(update.getTitle() != null && !update.getTitle().isEmpty() ? update.getTitle() : old.getTitle());
+        old.setContent(update.getContent() != null && !update.getContent().isEmpty() ? update.getContent() : old.getContent());
+        saveEntry(old);
+        return old;
+    }
+
 //    public List<JournalEntry> findByUserName(String username){
 //
 //    }

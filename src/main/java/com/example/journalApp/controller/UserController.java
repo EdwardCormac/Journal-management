@@ -24,6 +24,7 @@ public class UserController {
 
     @PutMapping
     public ResponseEntity<?> updateUser(@RequestBody User user){
+        // Remove Auth later by using INTERCEPTOR!
         User userInDb = userService.authenticateAndAuthoriseUser();
         User updated = null;
         // Part of service?
@@ -36,7 +37,8 @@ public class UserController {
     }
 
     @DeleteMapping
-    public ResponseEntity<?> deleteUser(@PathVariable ObjectId userId){
+    public ResponseEntity<?> deleteUser(){
+        // Remove Auth later by using INTERCEPTOR!
         User userInDb = userService.authenticateAndAuthoriseUser();
         userRepository.deleteByUserName(userInDb.getUserName());
         return new ResponseEntity<>(HttpStatus.NO_CONTENT);

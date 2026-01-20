@@ -11,4 +11,4 @@ spring:
 server:
   servlet:
     context-path: /journal
-  port: 8081
+  port: 8080
